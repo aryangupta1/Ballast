@@ -17,6 +17,7 @@ export function SettingsScreen() {
   const db = useBallast((s) => s.db);
   const hydrated = useBallast((s) => s.hydrated);
   const setLane = useBallast((s) => s.setLane);
+  const setLaneFloor = useBallast((s) => s.setLaneFloor);
   const setSettings = useBallast((s) => s.setSettings);
   const exportJSON = useBallast((s) => s.exportJSON);
   const importJSON = useBallast((s) => s.importJSON);
@@ -79,12 +80,16 @@ export function SettingsScreen() {
                   )}
                 </Field>
               </div>
-              <Field label="Floor" hint="The smallest version that still keeps this lane alive.">
+              <Field
+                label="Floor"
+                hint="The smallest version that still keeps this lane alive. Editing it edits the floor commitment."
+              >
                 {(id) => (
                   <TextInput
                     id={id}
                     value={lane.floor}
-                    onChange={(e) => setLane(lane.key, { floor: e.target.value })}
+                    onChange={(e) => setLaneFloor(lane.key, e.target.value)}
+                    placeholder="Not set — this lane can go dark"
                   />
                 )}
               </Field>

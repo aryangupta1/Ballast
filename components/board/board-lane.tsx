@@ -301,7 +301,19 @@ export function BoardLane({
       ) : null}
 
       {ordered.length === 0 ? (
-        <p className="px-3 pb-3 text-13 text-dim">Nothing above the floor today.</p>
+        <p className="px-3 pb-3 text-13 text-dim">
+          {lane.floor.trim() ? (
+            "Nothing above the floor today."
+          ) : (
+            <>
+              Nothing in this lane yet.{" "}
+              <Link href="/commitments/new" className="text-ink underline underline-offset-2">
+                Write one
+              </Link>
+              .
+            </>
+          )}
+        </p>
       ) : (
         <div>
           {ordered.map((item) => (
@@ -327,7 +339,16 @@ export function BoardLane({
         <span aria-hidden className="absolute right-3 top-0 h-2 w-px -translate-y-1 bg-lane opacity-70" />
         <div className="flex items-baseline gap-3">
           <span className="label shrink-0">Floor</span>
-          <p className="truncate text-13 text-dim">{lane.floor}</p>
+          {lane.floor.trim() ? (
+            <p className="truncate text-13 text-dim">{lane.floor}</p>
+          ) : (
+            <p className="truncate text-13 text-dim">
+              Not set — this lane can go dark.{" "}
+              <Link href="/setup" className="text-ink underline underline-offset-2">
+                Set one
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </section>

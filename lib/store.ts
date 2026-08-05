@@ -5,7 +5,7 @@ import { baseCapacity, computeCapacity, TRIAGE_CAPACITY } from "@/lib/capacity";
 import { closeOutPastDays } from "@/lib/close-out";
 import { dateKey } from "@/lib/date";
 import { createLocalRepo, type Repo } from "@/lib/repo";
-import { emptyDB } from "@/lib/seed";
+import { emptyDB, makeFloorCommitment } from "@/lib/seed";
 import type {
   CheckIn,
   Commitment,
@@ -38,9 +38,13 @@ interface State {
   hydrate: () => Promise<void>;
 
   setLane: (key: LaneKey, patch: Partial<Lane>) => void;
+  /** keeps the lane's floor sentence and its floor commitment as one thing */
+  setLaneFloor: (key: LaneKey, text: string) => void;
   setSettings: (patch: Partial<Settings>) => void;
 
   addCommitment: (c: Commitment) => void;
+  /** insert or replace by id — used by setup, where a draft is written as you type */
+  upsertCommitment: (c: Commitment) => void;
   updateCommitment: (id: string, patch: Partial<Commitment>) => void;
   archiveCommitment: (id: string) => void;
 
@@ -94,12 +98,58 @@ export const useBallast = create<State>()((set, get) => {
       }));
     },
 
+    setLaneFloor(key, text) {
+      apply((db) => {
+        const lane = db.lanes.find((l) => l.key === key);
+        if (!lane) return db;
+        const lanes = db.lanes.map((l) => (l.key === key ? { ...l, floor: text } : l));
+        const trimmed = text.trim();
+        const existing = db.commitments.find(
+          (c) => c.lane === key && c.isFloor && !c.archivedAt
+        );
+
+        if (!trimmed) {
+          // an empty floor means the lane has no floor commitment to schedule
+          return {
+            ...db,
+            lanes,
+            commitments: existing
+              ? db.commitments.map((c) =>
+                  c.id === existing.id ? { ...c, archivedAt: new Date().toISOString() } : c
+                )
+              : db.commitments,
+          };
+        }
+
+        return {
+          ...db,
+          lanes,
+          commitments: existing
+            ? db.commitments.map((c) =>
+                c.id === existing.id
+                  ? { ...c, action: trimmed, minimumVersion: trimmed }
+                  : c
+              )
+            : [...db.commitments, makeFloorCommitment({ ...lane, floor: trimmed }, trimmed)],
+        };
+      });
+    },
+
     setSettings(patch) {
       apply((db) => ({ ...db, settings: { ...db.settings, ...patch } }));
     },
 
     addCommitment(c) {
       apply((db) => ({ ...db, commitments: [...db.commitments, c] }));
+    },
+
+    upsertCommitment(c) {
+      apply((db) => ({
+        ...db,
+        commitments: db.commitments.some((x) => x.id === c.id)
+          ? db.commitments.map((x) => (x.id === c.id ? c : x))
+          : [...db.commitments, c],
+      }));
     },
 
     updateCommitment(id, patch) {

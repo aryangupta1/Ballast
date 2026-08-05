@@ -159,6 +159,46 @@ export function DayBoard() {
     );
   }
 
+  const live = db.commitments.filter((c) => !c.archivedAt);
+  if (live.length === 0) {
+    return (
+      <>
+        <PageHeader title={humanDate(today)} meta="nothing running yet" />
+        <div className="mx-auto max-w-2xl px-4 py-8">
+          <Panel>
+            <PanelHeader title="An empty board" />
+            <div className="space-y-3 px-4 py-6">
+              <p className="display text-24 text-ink">Nothing is running yet.</p>
+              <p className="max-w-prose text-15 text-dim">
+                Ballast does not arrive with anyone else&apos;s habits in it. Name the three
+                lanes, write a floor for each, and one real commitment — about three minutes,
+                and you can skip any of it.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Link
+                  href="/setup"
+                  className="flex min-h-11 items-center rounded-seam border border-ink bg-ink px-3 text-13 font-medium text-panel hover:opacity-90 sm:min-h-9"
+                >
+                  Start setup
+                </Link>
+                <Link
+                  href="/commitments/new"
+                  className="flex min-h-11 items-center rounded-seam border border-rule-strong bg-surface px-3 text-13 text-ink hover:bg-panel sm:min-h-9"
+                >
+                  Write one commitment
+                </Link>
+              </div>
+            </div>
+            <PanelStatus>
+              A commitment is a sentence: after something you already do, you do one specific
+              thing, with a minimum version for bad days.
+            </PanelStatus>
+          </Panel>
+        </div>
+      </>
+    );
+  }
+
   const dark = darkLanes(db.lanes, db.logs, today).filter((d) => d.dark);
   const held = isHeldDay(db.lanes, db.logs, today);
   const evening = new Date().getHours() >= 18;
