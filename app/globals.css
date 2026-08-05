@@ -1,26 +1,196 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Ballast — "Dispatch Board" design tokens.
+   Colour is signal, never decoration. Hairlines instead of shadows.
+   Dark mode is designed, not inverted.
+--------------------------------------------------------------------------- */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --panel: #dee1e0;
+  --surface: #edefed;
+  --sunk: #d5d9d8;
+  --ink: #14181b;
+  --ink-dim: #5a6165;
+  --rule: #c3c7c6;
+  --rule-strong: #a9aeae;
+
+  --lane-body: #a2402c;
+  --lane-mind: #2f4e8c;
+  --lane-work: #3f6144;
+  --over: #b0791c;
+
+  /* how strongly a lane hue mixes into a surface */
+  --tint-weak: 8%;
+  --tint: 14%;
+  --tint-strong: 24%;
+
+  --lift: 0 1px 0 rgb(20 24 27 / 0.08), 0 6px 16px -8px rgb(20 24 27 / 0.35);
+  --lift-sheet: 0 1px 0 rgb(20 24 27 / 0.1), 0 24px 48px -24px rgb(20 24 27 / 0.45);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --panel: #15181a;
+  --surface: #1e2225;
+  --sunk: #101315;
+  --ink: #e9ecea;
+  --ink-dim: #8c9499;
+  --rule: #2c3235;
+  --rule-strong: #3d4548;
+
+  --lane-body: #c9614a;
+  --lane-mind: #5a81c4;
+  --lane-work: #5e8c63;
+  --over: #d8a343;
+
+  --tint-weak: 12%;
+  --tint: 20%;
+  --tint-strong: 32%;
+
+  --lift: 0 1px 0 rgb(0 0 0 / 0.5), 0 6px 16px -8px rgb(0 0 0 / 0.8);
+  --lift-sheet: 0 1px 0 rgb(0 0 0 / 0.6), 0 24px 48px -24px rgb(0 0 0 / 0.9);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-dim: var(--ink-dim);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-body: var(--lane-body);
+  --color-mind: var(--lane-mind);
+  --color-work: var(--lane-work);
+  --color-over: var(--over);
+  /* lane containers set --lane; children just use text-lane / border-lane */
+  --color-lane: var(--lane, var(--ink));
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+
+  /* 12 / 13 / 15 / 18 / 24 / 34 / 48 — the whole scale, nothing else */
+  --text-*: initial;
+  --text-12: 0.75rem;
+  --text-12--line-height: 1rem;
+  --text-13: 0.8125rem;
+  --text-13--line-height: 1.25rem;
+  --text-15: 0.9375rem;
+  --text-15--line-height: 1.5rem;
+  --text-18: 1.125rem;
+  --text-18--line-height: 1.5rem;
+  --text-24: 1.5rem;
+  --text-24--line-height: 1.75rem;
+  --text-34: 2.125rem;
+  --text-34--line-height: 2.25rem;
+  --text-48: 3rem;
+  --text-48--line-height: 3rem;
+
+  /* 2px seams, 6px cards, 999px knobs. Nothing softer. */
+  --radius-*: initial;
+  --radius-seam: 2px;
+  --radius-card: 6px;
+  --radius-knob: 999px;
+
+  /* shadows only on genuinely lifted surfaces */
+  --shadow-*: initial;
+  --shadow-lift: var(--lift);
+  --shadow-sheet: var(--lift-sheet);
+
+  --ease-throw: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--panel);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--panel);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--ink) 18%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------------------------------------------------------------------------
+   Utilities
+--------------------------------------------------------------------------- */
+
+/* 12px uppercase 0.08em — every label in the app */
+@utility label {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+}
+
+/* every number in the app */
+@utility data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* diagonal hatch — over-capacity overrun only */
+@utility hatch-over {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--over) 60%, transparent) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+@utility lane-tint {
+  background-color: color-mix(in oklab, var(--lane) var(--tint), var(--surface));
+}
+
+@utility lane-tint-weak {
+  background-color: color-mix(in oklab, var(--lane) var(--tint-weak), var(--surface));
+}
+
+@utility lane-tint-strong {
+  background-color: color-mix(in oklab, var(--lane) var(--tint-strong), var(--surface));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ballast
 
-## Getting Started
+A load balancer for a life with three engines running.
 
-First, run the development server:
+Body, mind and work compete for one body, one day and one energy budget. Ballast decides
+what today can hold, keeps a floor in every lane so nothing goes dark, and says plainly
+what you are not doing today. A light day is a decision, not a failure.
+
+## Status — M1 of 11
+
+**M1 — Foundation and styleguide** is complete: design tokens, fonts, theme switching, and
+`/styleguide`, which renders every token, type step, the ballast meter, the lane rails with
+floor lines, the throw switch and the tally marks.
+
+Queued: data layer (M2), capacity and planner as tested pure functions (M3), Day Board (M4),
+commitments (M5), check-in and triage (M6), the debugger (M7), sessions (M8), environment
+(M9), balance and review (M10), responsive/a11y/perf (M11).
+
+## Running it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Requires Node 20.9+ (developed on 22).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm build    # production build
+pnpm lint
+pnpm test     # vitest — lib/plan and lib/capacity land in M3
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploying
 
-## Learn More
+No environment variables, no backend, no auth. A fresh clone deploys to Vercel as-is.
 
-To learn more about Next.js, take a look at the following resources:
+## Layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/
+  page.tsx            holding page — build order
+  styleguide/         M1 deliverable: the design system, proved
+  globals.css         all design tokens (@theme), utilities, base layer
+components/
+  icons.tsx           six hand-drawn icons + the ballast mark
+  ui/
+    ballast-meter.tsx planned load vs capacity, with the capacity notch
+    lane-rail.tsx     a lane and its floor line; Not today
+    throw-switch.tsx  completion as a two-position physical control
+    tally.tsx         identity votes as 5-bar tally strokes
+    panel.tsx         panel / header / body / status, load pips
+    button.tsx        button variants
+lib/
+  lanes.ts            the three lanes and their hues
+  utils.ts            cn() with the custom type scale registered
+  use-hydrated.ts     SSR-safe mount flag
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Design rules worth knowing before editing
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- The type scale is **12 / 13 / 15 / 18 / 24 / 34 / 48** and nothing else. Tailwind's default
+  sizes are cleared in `@theme`, so an off-scale class fails to build. Same for radius
+  (2px seam / 6px card / 999px knob) and shadows (`shadow-lift`, `shadow-sheet`).
+- Lane hue is scoped by setting `--lane` on a container; children use `text-lane`,
+  `bg-lane`, `border-lane`, `lane-tint*`.
+- Hairlines, not shadows. Colour is signal, never decoration.
+- Copy: second person, plain verbs, sentence case, no exclamation marks. A miss is data,
+  a deferral is a decision. No streak language, no shame, no confetti.
