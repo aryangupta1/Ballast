@@ -178,7 +178,7 @@ const SCENES: Record<
             load: 1,
             status: "minimum",
             isFloor: true,
-            note: "Gym cut to its minimum — 2 points left after floors",
+            note: "Gym cut to its minimum — 2 points left in the day",
           },
         ],
       },

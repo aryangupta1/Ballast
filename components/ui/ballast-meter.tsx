@@ -19,11 +19,14 @@ export function BallastMeter({
   capacity,
   className,
   compact = false,
+  hideHeader = false,
 }: {
   segments: MeterSegment[];
   capacity: number;
   className?: string;
   compact?: boolean;
+  /** the surrounding panel already carries the title */
+  hideHeader?: boolean;
 }) {
   const planned = segments.reduce((sum, s) => sum + s.points, 0);
   const over = Math.max(0, planned - capacity);
@@ -35,7 +38,7 @@ export function BallastMeter({
 
   return (
     <div className={cn("w-full", className)}>
-      {!compact && (
+      {!compact && !hideHeader && (
         <div className="mb-2 flex items-end justify-between gap-4">
           <span className="label">Load today</span>
           <span

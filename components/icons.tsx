@@ -90,6 +90,56 @@ export function IconFloor(props: IconProps) {
   );
 }
 
+/* --------------------------- navigation glyphs --------------------------- */
+
+export function IconBoard(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2 6h13M2 12h8M2 18h17" strokeWidth={2} />
+      <path d="M16 3v18" />
+    </Icon>
+  );
+}
+
+export function IconList(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 4v16" strokeWidth={2} />
+      <path d="M7 7h14M7 12h14M7 17h9" />
+    </Icon>
+  );
+}
+
+export function IconLedger(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 5v14M9 5v14M13 5v14M17 5v14" />
+      <path d="M3 18L20 6" strokeWidth={2} />
+    </Icon>
+  );
+}
+
+export function IconWeek(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3" y="5" width="18" height="16" />
+      <path d="M3 10h18M9 10v11M15 10v11" />
+      <path d="M7 2v4M17 2v4" />
+    </Icon>
+  );
+}
+
+export function IconSettings(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 7h18M3 12h18M3 17h18" />
+      <rect x="7" y="4.5" width="3" height="5" fill="currentColor" stroke="none" />
+      <rect x="14" y="9.5" width="3" height="5" fill="currentColor" stroke="none" />
+      <rect x="9" y="14.5" width="3" height="5" fill="currentColor" stroke="none" />
+    </Icon>
+  );
+}
+
 /** The mark: three lanes of load against a capacity notch. */
 export function BallastMark({ size = 24, ...props }: IconProps) {
   return (
