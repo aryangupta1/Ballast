@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { LANE_COLOR, type LaneKey } from "@/lib/lanes";
 
@@ -63,7 +63,7 @@ export function Tally({
             {Array.from({ length: inGroup }, (_, i) => {
               const index = g * 5 + i;
               return (
-                <motion.path
+                <m.path
                   key={index}
                   d={strokeD(index)}
                   stroke="var(--lane)"

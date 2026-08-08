@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { IconDebug, IconDefer, IconFloor, IconSession } from "@/components/icons";
 import { LoadPips } from "@/components/ui/panel";
 import { ThrowSwitch } from "@/components/ui/throw-switch";
@@ -111,7 +111,7 @@ export function BoardItem({
           <span className="label">Not today</span>
         </div>
 
-        <motion.div
+        <m.div
           animate={{ x: reduced ? 0 : dx }}
           transition={{ type: "spring", stiffness: 520, damping: 40 }}
           onPointerDown={onPointerDown}
@@ -173,7 +173,7 @@ export function BoardItem({
           >
             ⋯
           </button>
-        </motion.div>
+        </m.div>
       </div>
 
       <Sheet open={menu} onClose={() => setMenu(false)} title={item.title}>

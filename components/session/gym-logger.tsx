@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/field";
 import { Panel, PanelHeader, PanelStatus } from "@/components/ui/panel";
-import { formatDuration } from "@/lib/date";
+import { formatDuration, shortDate } from "@/lib/date";
+import { beatsBest, exerciseSummary } from "@/lib/gym";
 import { plateMath } from "@/lib/session";
 import { useBallast } from "@/lib/store";
 import type { Commitment, GymSet } from "@/lib/types";
@@ -48,6 +49,11 @@ export function GymLogger({
   const exercises = useMemo(
     () => [...new Set(db.gymSets.map((s) => s.exercise))].sort(),
     [db.gymSets]
+  );
+
+  const best = useMemo(
+    () => (exercise.trim() ? exerciseSummary(db, exercise.trim()) : null),
+    [db, exercise]
   );
 
   useEffect(() => {
@@ -126,6 +132,12 @@ export function GymLogger({
               <Button size="sm" className="mt-2" onClick={sameAsLast}>
                 Same as last time
               </Button>
+              {best ? (
+                <p className="data mt-2 text-12 text-dim">
+                  Best {best.best.weight}×{best.best.reps} on {shortDate(best.best.date)} ·
+                  est 1RM {best.best.oneRepMax}
+                </p>
+              ) : null}
             </div>
           ) : exercise.trim() ? (
             <p className="text-13 text-dim">First time on this one. Today sets the baseline.</p>
@@ -173,6 +185,11 @@ export function GymLogger({
                   />
                   <span className="label">kg</span>
                 </label>
+                {exercise.trim() && beatsBest(db, exercise.trim(), s.weight, s.reps) ? (
+                  <span className="label rounded-seam border border-lane px-1.5 py-0.5 text-lane">
+                    Best
+                  </span>
+                ) : null}
                 <Button
                   size="sm"
                   variant={s.logged ? "quiet" : "primary"}

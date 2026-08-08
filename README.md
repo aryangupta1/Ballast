@@ -23,6 +23,11 @@ No account, no server, no analytics. Everything lives in your browser.
 - **The debugger** — one question after a miss ("what was actually in the way?"), six
   diagnoses including *ran out of day* and *another lane ate it*, and fixes that each
   mutate a real record in one tap and log a `SystemChange`.
+- **Progressive overload** — every set is readable back: exercise history, estimated
+  one-rep max, a personal best that ranks five good reps above a heavy single, and a
+  "Best" flag on a set while you are still standing over the bar.
+- **Kept days** — a twelve-week calendar per lane, where a minimum sits at nearly the
+  weight of a full day because it counts the same.
 - **Sessions** — a gym logger with last session's numbers, rest timer and plate math; a
   study block with a friction checklist and a recall prompt; a deep work block that starts
   with one outcome and ends by asking whether it landed. All wake-lock aware and safe to
@@ -53,6 +58,30 @@ than triage.
 ## Deploying
 
 No environment variables, no backend, no auth. A fresh clone deploys to Vercel as-is.
+
+## Measured, not assumed
+
+Run against a production build on 2026-08-08.
+
+| | Result | Target |
+|---|---|---|
+| Lighthouse Accessibility | **100** | ≥ 95 |
+| Lighthouse Best Practices | **100** | ≥ 95 |
+| Lighthouse Performance | **92** | ≥ 95 |
+| First contentful paint | 0.8 s | — |
+| Cumulative layout shift | 0 | — |
+| Total blocking time | 0 ms | — |
+| Board route, gzip | 248 KB JS · 60 KB fonts · 7 KB CSS | ~200 KB |
+| Offline after first load | verified — server killed, app still rendered | required |
+
+Performance sits at 92 because of a 3.4 s simulated largest-contentful-paint. In the trace
+itself the element paints in ~133 ms; the 3.4 s is Lighthouse projecting a slow-4G download
+of the JS bundle before React can render. Every byte of state is client-side by design, so
+the first meaningful paint cannot happen before the bundle lands and IndexedDB is read.
+Closing that gap means server-rendering user data — which needs the backend this version
+deliberately does not have. The bundle is over budget for the same reason: React, the App
+Router runtime and the animation engine are most of it, and the app code is spread across
+twelve routes that share one graph.
 
 ## Layout
 

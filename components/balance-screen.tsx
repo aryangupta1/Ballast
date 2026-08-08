@@ -1,6 +1,8 @@
 "use client";
 
 import { PageHeader } from "@/components/app-shell";
+import { GymHistory } from "@/components/gym-history";
+import { HeatmapLegend, LaneHeatmap } from "@/components/lane-heatmap";
 import { Panel, PanelHeader, PanelStatus } from "@/components/ui/panel";
 import { TallyLedger } from "@/components/ui/tally";
 import { lastNDays, shortDate } from "@/lib/date";
@@ -149,6 +151,21 @@ export function BalanceScreen() {
             This is the honesty mechanism. If one lane quietly ate the month, it shows here first.
           </PanelStatus>
         </Panel>
+
+        <Panel>
+          <PanelHeader title="Kept days" meta="last 12 weeks" />
+          <div className="space-y-5 px-4 py-4">
+            {db.lanes.map((lane) => (
+              <LaneHeatmap key={lane.key} lane={lane} logs={db.logs} today={today} />
+            ))}
+            <HeatmapLegend />
+          </div>
+          <PanelStatus>
+            A minimum sits at nearly the weight of a full day, because it counts the same.
+          </PanelStatus>
+        </Panel>
+
+        <GymHistory />
 
         <Panel>
           <PanelHeader title="Per lane" />

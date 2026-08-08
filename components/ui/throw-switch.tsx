@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import type { LaneKey } from "@/lib/lanes";
 import { LANE_COLOR } from "@/lib/lanes";
@@ -71,7 +71,7 @@ export function ThrowSwitch({
           className="pointer-events-none absolute inset-y-[5px] right-[8px] w-px bg-rule-strong opacity-70"
         />
 
-        <motion.span
+        <m.span
           style={{ width: s.knob, height: s.h - s.pad * 2, top: s.pad, left: s.pad }}
           className={cn(
             "absolute rounded-[3px] shadow-lift",
@@ -94,7 +94,7 @@ export function ThrowSwitch({
             aria-hidden
             className="absolute inset-y-[5px] left-1/2 w-px translate-x-[2px] bg-panel opacity-50"
           />
-        </motion.span>
+        </m.span>
       </span>
     </button>
   );

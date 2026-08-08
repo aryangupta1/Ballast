@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { newId } from "@/lib/types";
 
 interface Toast {
@@ -42,7 +42,7 @@ export function ToastViewport() {
     >
       <AnimatePresence initial={false}>
         {toasts.map((t) => (
-          <motion.div
+          <m.div
             key={t.id}
             initial={reduced ? false : { y: 12, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -63,7 +63,7 @@ export function ToastViewport() {
                 {t.actionLabel}
               </button>
             )}
-          </motion.div>
+          </m.div>
         ))}
       </AnimatePresence>
     </div>

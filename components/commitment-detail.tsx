@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/app-shell";
 import { CommitmentBuilder } from "@/components/commitment-builder";
 import { DebugSheet, LawsScorecard } from "@/components/debug-sheet";
+import { GymHistory } from "@/components/gym-history";
 import { IconDebug, IconSession } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { FrictionGauge } from "@/components/ui/field";
@@ -197,6 +198,8 @@ export function CommitmentDetail({ id }: { id: string }) {
           ) : null}
           {c.marker ? <PanelStatus>Immediate marker: {c.marker}</PanelStatus> : null}
         </Panel>
+
+        {c.lane === "body" && !c.isFloor ? <GymHistory /> : null}
 
         <Panel>
           <PanelHeader title="History" meta={`${history.length}`} />

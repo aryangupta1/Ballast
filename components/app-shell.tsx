@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { LazyMotion } from "motion/react";
 import {
   BallastMark,
   IconBoard,
@@ -38,10 +39,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (bare) {
     return (
-      <>
+      <Shell>
         {children}
         <ToastViewport />
-      </>
+      </Shell>
     );
   }
 
@@ -49,6 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
+    <Shell>
     <div className="lg:flex">
       {/* desktop rail */}
       <nav className="sticky top-0 hidden h-dvh w-[200px] shrink-0 flex-col border-r border-rule px-3 py-4 lg:flex">
@@ -93,9 +95,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
 
-      <div className="min-w-0 flex-1 pb-[calc(env(safe-area-inset-bottom)+64px)] lg:pb-0">
+      {/* the one main landmark — the bare routes each carry their own */}
+      <main
+        id="content"
+        className="min-w-0 flex-1 pb-[calc(env(safe-area-inset-bottom)+64px)] lg:pb-0"
+      >
         {children}
-      </div>
+      </main>
 
       {/* mobile tabs — the primary action is never in a top corner */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-panel/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)] lg:hidden">
@@ -122,6 +128,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <ToastViewport />
     </div>
+    </Shell>
+  );
+}
+
+/**
+ * Only the DOM animation features are pulled in — no drag, no layout projection — and
+ * they are reached through a dynamic import so the bundler can split what it can.
+ * Measured honestly: this trims a few KB rather than the full 46KB motion weighs, because
+ * `m` and AnimatePresence are imported statically by components on the first screen and
+ * drag most of the runtime in with them. Strict mode makes an accidental `motion.*`
+ * import fail loudly instead of quietly pulling the rest back in.
+ */
+const loadMotionFeatures = () =>
+  import("@/lib/motion-features").then((mod) => mod.domAnimation);
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <LazyMotion features={loadMotionFeatures} strict>
+      {children}
+    </LazyMotion>
   );
 }
 

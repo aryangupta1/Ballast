@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
@@ -900,9 +900,8 @@ export function Styleguide() {
                       <p className="label mb-2">In the plan</p>
                       <AnimatePresence initial={false}>
                         {inPlan && (
-                          <motion.div
+                          <m.div
                             key="item"
-                            layout
                             initial={false}
                             exit={{ y: 16, opacity: 0, filter: "saturate(0.2)" }}
                             transition={{ duration: reduced ? 0 : 0.2, ease: [0.32, 0.72, 0, 1] }}
@@ -910,7 +909,7 @@ export function Styleguide() {
                           >
                             <span className="text-13">Study block — 50 minutes</span>
                             <LoadPips load={2} />
-                          </motion.div>
+                          </m.div>
                         )}
                       </AnimatePresence>
                       {!inPlan && <p className="text-13 text-dim">Nothing left here.</p>}
@@ -919,7 +918,7 @@ export function Styleguide() {
                       <p className="label mb-2">Not today</p>
                       <AnimatePresence initial={false}>
                         {!inPlan && (
-                          <motion.div
+                          <m.div
                             key="item-out"
                             initial={{ y: -12, opacity: 0, filter: "saturate(0.2)" }}
                             animate={{ y: 0, opacity: 1, filter: "saturate(0.35)" }}
@@ -928,7 +927,7 @@ export function Styleguide() {
                           >
                             <span className="text-13 text-dim">Study block — 50 minutes</span>
                             <LoadPips load={2} />
-                          </motion.div>
+                          </m.div>
                         )}
                       </AnimatePresence>
                       {inPlan && <p className="text-13 text-dim">Nothing set aside.</p>}

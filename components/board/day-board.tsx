@@ -149,11 +149,45 @@ export function DayBoard() {
   ]);
 
   if (!ready || !plan) {
+    // The board's real shape, drawn before the store has been read. Nothing here moves
+    // when the data lands, so the layout never jumps and the first paint is the big one.
     return (
       <>
         <PageHeader title="Today" />
-        <div className="mx-auto max-w-[1100px] px-4 py-6">
-          <div className="h-24 animate-pulse rounded-card border border-rule bg-surface" />
+        <div className="mx-auto max-w-[1100px] px-4 py-4 lg:grid lg:grid-cols-[1fr_340px] lg:gap-6">
+          <div className="space-y-4 lg:col-start-2 lg:row-start-1">
+            <Panel>
+              <PanelHeader title="Load today" />
+              <div className="px-4 py-3">
+                <div className="h-9 rounded-seam border border-rule-strong bg-sunk" />
+              </div>
+              <PanelStatus>Reading today&apos;s plan…</PanelStatus>
+            </Panel>
+          </div>
+          <div className="mt-4 lg:col-start-1 lg:row-start-1 lg:mt-0">
+            <Panel>
+              {db.lanes.map((lane) => (
+                <section
+                  key={lane.key}
+                  className="border-b border-rule last:border-b-0"
+                  style={{ ["--lane" as string]: LANE_COLOR[lane.key] } as React.CSSProperties}
+                >
+                  <header className="flex items-baseline gap-2.5 px-3 pb-2 pt-3">
+                    <span aria-hidden className="h-3 w-0.5 self-center bg-lane" />
+                    <h2 className="display text-18 text-ink">{lane.label}</h2>
+                    <p className="text-13 text-dim">{lane.identity}</p>
+                  </header>
+                  <div className="px-3 pb-3">
+                    <div className="h-11 rounded-seam border border-rule bg-surface" />
+                  </div>
+                  <div className="relative px-3 pb-2.5 pt-2">
+                    <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-lane opacity-70" />
+                    <span className="label">Floor</span>
+                  </div>
+                </section>
+              ))}
+            </Panel>
+          </div>
         </div>
       </>
     );
