@@ -87,7 +87,8 @@ twelve routes that share one graph.
 
 ```
 app/
-  page.tsx              the Day Board
+  page.tsx              landing page — the public entry point
+  board/                the Day Board
   checkin/              three-tap morning check-in
   commitments/          list · new · [id] detail and edit
   session/[id]/         gym logger · study block · deep work block
