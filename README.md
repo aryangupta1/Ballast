@@ -57,7 +57,27 @@ than triage.
 
 ## Deploying
 
-No environment variables, no backend, no auth. A fresh clone deploys to Vercel as-is.
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fyour-account%2Fballast&project-name=ballast&repository-name=ballast)
+
+No environment variables, no backend, no auth, no database. Import the repo and deploy —
+Vercel detects Next.js, runs `pnpm build`, and that is the whole setup. Node 20.9+ is
+declared in `engines`.
+
+What the deployment does configure for itself:
+
+- **Security headers** — `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`
+  and a `Permissions-Policy` denying camera, microphone, geolocation and payment, set in
+  `next.config.ts`.
+- **A per-deploy service worker.** The worker registers as `/sw.js?v=<commit>` using the
+  commit SHA Vercel provides automatically, so each deploy gets its own cache and deletes
+  the previous one on activate. Without that, a shipped build leaves the old build's chunks
+  cached and a returning tab asks for files that no longer exist. `/sw.js` and the manifest
+  are served `must-revalidate` so a deploy can always replace them.
+- **`robots.txt` and `sitemap.xml`** — the landing page is indexed; the app screens behind
+  it are disallowed, because they are one person's board held in their own browser.
+- **A social card** generated at `/opengraph-image` from the design tokens.
+
+Replace `your-account` in the deploy button above with the GitHub account you push to.
 
 ## Measured, not assumed
 

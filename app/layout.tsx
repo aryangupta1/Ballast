@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Instrument_Sans, Geist_Mono } from "next/font/goog
 import { AppShell } from "@/components/app-shell";
 import { ServiceWorker } from "@/components/service-worker";
 import { ThemeProvider } from "@/components/theme-provider";
+import { siteDescription, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 // Only the weights the token layer actually uses: 700 for display, 500 for labels and
@@ -35,10 +36,23 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ballast",
-  description:
-    "A load balancer for a life with three engines running — capacity, floors and weekly quotas across body, mind and work.",
+  metadataBase: new URL(siteUrl),
+  title: { default: siteName, template: "%s" },
+  description: siteDescription,
+  applicationName: siteName,
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  openGraph: {
+    type: "website",
+    siteName,
+    title: "Ballast — a load balancer for three engines",
+    description: siteDescription,
+    url: siteUrl,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Ballast — a load balancer for three engines",
+    description: siteDescription,
+  },
 };
 
 export const viewport: Viewport = {

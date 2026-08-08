@@ -7,8 +7,10 @@ export function ServiceWorker() {
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;
     if (!("serviceWorker" in navigator)) return;
+    // the build stamp gives each deploy its own worker and its own cache
+    const build = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev";
     const register = () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
+      navigator.serviceWorker.register(`/sw.js?v=${build}`).catch(() => {
         // offline support is a nicety; the app works without it
       });
     };

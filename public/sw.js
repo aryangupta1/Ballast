@@ -1,6 +1,13 @@
 /* Ballast service worker — offline after the first load, nothing else. */
 
-const CACHE = "ballast-v1";
+/**
+ * The cache is keyed to the deployment. The page registers this file as `/sw.js?v=<build>`,
+ * so a new deploy produces a new worker, a new cache, and the old one is deleted on
+ * activate. Without that, a shipped build leaves the previous build's chunks cached
+ * forever and a returning tab can end up asking for files that no longer exist.
+ */
+const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
+const CACHE = `ballast-${VERSION}`;
 const SHELL = ["/", "/board", "/commitments", "/balance", "/review", "/settings", "/checkin"];
 
 self.addEventListener("install", (event) => {
@@ -25,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // navigations: network first, fall back to the cached shell so a reload works offline
+  // navigations: network first, then this exact page, then the nearest useful shell
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -34,7 +41,13 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match(request).then((hit) => hit || caches.match("/")))
+        .catch(async () => {
+          const exact = await caches.match(request);
+          if (exact) return exact;
+          // an app URL falls back to the board, not the marketing page
+          const fallback = url.pathname === "/" ? "/" : "/board";
+          return (await caches.match(fallback)) || (await caches.match("/"));
+        })
     );
     return;
   }
