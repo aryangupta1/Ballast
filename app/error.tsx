@@ -89,7 +89,7 @@ export default function ErrorScreen({
               Try it again
             </Button>
             <Link
-              href="/"
+              href="/board"
               className="inline-flex min-h-11 items-center rounded-seam border border-rule-strong bg-surface px-3 text-13 font-medium text-ink hover:bg-panel sm:min-h-9"
             >
               Back to the board

@@ -105,7 +105,7 @@ export function SetupScreen() {
         anchor: { type: "routine", routineLabel: d.anchor.trim() },
         prepSteps: existing?.prepSteps ?? [],
         frictionScore: existing?.frictionScore ?? 2,
-        laws: existing?.laws ?? { obvious: 1, attractive: 1, easy: 1, satisfying: 1 },
+        laws: existing?.laws ?? { obvious: 2, attractive: 2, easy: 2, satisfying: 2 },
         cadence: { type: "quota", perWeek: d.perWeek },
         isFloor: false,
         order: existing?.order ?? laneRecord.activeDays.length,
@@ -121,7 +121,7 @@ export function SetupScreen() {
 
   const finish = () => {
     setSettings({ onboarded: true });
-    router.push("/");
+    router.push("/board");
   };
 
   return (

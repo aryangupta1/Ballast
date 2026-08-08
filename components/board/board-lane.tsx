@@ -263,8 +263,11 @@ export function BoardLane({
   onSelect,
   onDebug,
   onReduceQuota,
+  active,
 }: {
   lane: Lane;
+  /** false when this lane is not scheduled to run today at all */
+  active: boolean;
   items: PlannedItem[];
   logs: LogEntry[];
   date: string;
@@ -293,13 +296,13 @@ export function BoardLane({
           <h2 className="display text-18 text-ink">{lane.label}</h2>
           <p className="text-13 text-dim">{lane.identity}</p>
         </div>
-        <p className={cn("data text-12", pace.impossible ? "text-over" : "text-dim")}>
-          {paceText(pace)}
+        <p className={cn("data text-12", pace.impossible && active ? "text-over" : "text-dim")}>
+          {active ? paceText(pace) : "Off today"}
         </p>
       </header>
 
       {/* the only time pace is ever coloured: the number can no longer be reached */}
-      {pace.impossible ? (
+      {pace.impossible && active ? (
         <div className="mx-3 mb-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-seam border border-rule bg-surface px-2.5 py-2">
           <p className="flex-1 text-13 text-ink">
             {pace.target} is out of reach with {pace.daysLeft} day
@@ -319,7 +322,9 @@ export function BoardLane({
 
       {ordered.length === 0 ? (
         <p className="px-3 pb-3 text-13 text-dim">
-          {lane.floor.trim() ? (
+          {!active ? (
+            `${lane.label} does not run today.`
+          ) : lane.floor.trim() ? (
             "Nothing above the floor today."
           ) : (
             <>

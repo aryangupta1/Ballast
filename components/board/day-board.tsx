@@ -4,11 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { baseCapacity, DAY_LABEL_TEXT } from "@/lib/capacity";
-import { humanDate, shiftKey } from "@/lib/date";
+import { dateKey, fromKey, humanDate, shiftKey, weekStartKey } from "@/lib/date";
 import { darkLaneMessage, darkLanes, isHeldDay, laneVotes, missedYesterday } from "@/lib/derive";
 import { lanePace, planDay, planStatus } from "@/lib/plan";
 import { useBallast } from "@/lib/store";
 import { useToday } from "@/lib/use-today";
+import type { DB, Lane } from "@/lib/types";
 
 import { PageHeader } from "@/components/app-shell";
 import { BoardLane } from "@/components/board/board-lane";
@@ -21,6 +22,20 @@ import { Panel, PanelHeader, PanelStatus } from "@/components/ui/panel";
 import { Sheet } from "@/components/ui/sheet";
 import { LANE_COLOR } from "@/lib/lanes";
 import { useToasts } from "@/components/ui/toast";
+
+/**
+ * A quota is only "out of reach" if there was a week in which to reach it. A lane written
+ * partway through the week never had the chance, so the offer to reduce it is noise on the
+ * first day rather than information.
+ */
+function lanePaceForDisplay(lane: Lane, db: DB, today: string) {
+  const pace = lanePace(lane, db.commitments, db.logs, today);
+  const week = weekStartKey(today);
+  const live = db.commitments.filter((c) => c.lane === lane.key && !c.archivedAt);
+  const allNew =
+    live.length > 0 && live.every((c) => dateKey(new Date(c.createdAt)) >= week);
+  return allNew ? { ...pace, impossible: false } : pace;
+}
 
 const SHORTCUTS: [string, string][] = [
   ["J / K", "Move down and up the board"],
@@ -379,7 +394,8 @@ export function DayBoard() {
                 logs={db.logs}
                 commitments={db.commitments}
                 votes={laneVotes(lane.key, db.logs, today).total}
-                pace={lanePace(lane, db.commitments, db.logs, today)}
+                active={lane.activeDays.includes(fromKey(today).getDay())}
+                pace={lanePaceForDisplay(lane, db, today)}
                 pinFloor={missedYesterday(lane.key, db.logs, today)}
                 selectedId={selected}
                 onSelect={setSelected}

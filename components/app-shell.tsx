@@ -18,7 +18,7 @@ import { useBallast } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { href: "/", label: "Board", Icon: IconBoard },
+  { href: "/board", label: "Board", Icon: IconBoard },
   { href: "/commitments", label: "Commitments", Icon: IconList },
   { href: "/balance", label: "Balance", Icon: IconLedger },
   { href: "/review", label: "Review", Icon: IconWeek },
@@ -26,6 +26,7 @@ const NAV = [
 
 /** Routes that own the whole screen. */
 const BARE = ["/session/", "/setup", "/checkin", "/styleguide"];
+const FULL_PAGE = ["/"];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -35,7 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     void hydrate();
   }, [hydrate]);
 
-  const bare = BARE.some((p) => pathname.startsWith(p));
+  const bare = FULL_PAGE.includes(pathname) || BARE.some((p) => pathname.startsWith(p));
 
   if (bare) {
     return (
@@ -47,7 +48,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    href === "/board" ? pathname === "/board" : pathname.startsWith(href);
 
   return (
     <Shell>

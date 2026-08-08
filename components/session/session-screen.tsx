@@ -80,7 +80,7 @@ export function SessionScreen({ id }: { id: string }) {
     push({
       text: status === "minimum" ? "Logged at the minimum. Full vote cast." : "Logged. Vote cast.",
     });
-    router.push("/");
+    router.push("/board");
   };
 
   return (
@@ -94,7 +94,7 @@ export function SessionScreen({ id }: { id: string }) {
             <p className="label">{lane.label} session</p>
             <h1 className="display truncate text-18 text-ink">{commitment.action}</h1>
           </div>
-          <Link href="/" className="label flex min-h-11 items-center px-2 hover:text-ink sm:min-h-9">
+          <Link href="/board" className="label flex min-h-11 items-center px-2 hover:text-ink sm:min-h-9">
             Leave
           </Link>
         </div>

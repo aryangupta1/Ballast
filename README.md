@@ -39,7 +39,7 @@ No account, no server, no analytics. Everything lives in your browser.
 
 ```bash
 pnpm install
-pnpm dev      # http://localhost:3000
+pnpm dev      # http://localhost:3000 — landing page; the board is at /board
 ```
 
 Requires Node 20.9+ (developed on 22).

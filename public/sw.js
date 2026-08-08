@@ -1,7 +1,7 @@
 /* Ballast service worker — offline after the first load, nothing else. */
 
 const CACHE = "ballast-v1";
-const SHELL = ["/", "/commitments", "/balance", "/review", "/settings", "/checkin"];
+const SHELL = ["/", "/board", "/commitments", "/balance", "/review", "/settings", "/checkin"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

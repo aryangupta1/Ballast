@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Ballast",
     description:
       "A load balancer for a life with three engines running — capacity, floors and weekly quotas across body, mind and work.",
-    start_url: "/",
+    start_url: "/board",
     display: "standalone",
     background_color: "#15181a",
     theme_color: "#15181a",

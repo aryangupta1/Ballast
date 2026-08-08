@@ -58,7 +58,7 @@ export function CheckInScreen() {
             <p className="label">Morning check-in</p>
             <h1 className="display text-18 text-ink">{ready ? humanDate(today) : "Today"}</h1>
           </div>
-          <Link href="/" className="label flex min-h-11 items-center px-2 hover:text-ink sm:min-h-9">
+          <Link href="/board" className="label flex min-h-11 items-center px-2 hover:text-ink sm:min-h-9">
             Skip
           </Link>
         </div>
@@ -187,7 +187,7 @@ export function CheckInScreen() {
             variant="primary"
             className="w-full"
             disabled={!complete}
-            onClick={() => router.push("/")}
+            onClick={() => router.push("/board")}
           >
             {complete ? "Open the board" : "Answer the three"}
           </Button>
