@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { baseCapacity, DAY_LABEL_TEXT } from "@/lib/capacity";
 import { humanDate, shiftKey } from "@/lib/date";
 import { darkLaneMessage, darkLanes, isHeldDay, laneVotes, missedYesterday } from "@/lib/derive";
-import { lanePace, paceText, planDay, planStatus } from "@/lib/plan";
+import { lanePace, planDay, planStatus } from "@/lib/plan";
 import { useBallast } from "@/lib/store";
 import { useToday } from "@/lib/use-today";
 
@@ -41,6 +41,7 @@ export function DayBoard() {
   const clearStatus = useBallast((s) => s.clearStatus);
   const pullIn = useBallast((s) => s.pullIn);
   const setTriage = useBallast((s) => s.setTriage);
+  const setLane = useBallast((s) => s.setLane);
   const push = useToasts((s) => s.push);
   const router = useRouter();
 
@@ -378,11 +379,15 @@ export function DayBoard() {
                 logs={db.logs}
                 commitments={db.commitments}
                 votes={laneVotes(lane.key, db.logs, today).total}
-                pace={paceText(lanePace(lane, db.commitments, db.logs, today))}
+                pace={lanePace(lane, db.commitments, db.logs, today)}
                 pinFloor={missedYesterday(lane.key, db.logs, today)}
                 selectedId={selected}
                 onSelect={setSelected}
                 onDebug={setDebugId}
+                onReduceQuota={(to) => {
+                  setLane(lane.key, { weeklyQuota: to });
+                  push({ text: `${lane.label} quota is now ${to} a week.` });
+                }}
               />
             ))}
           </Panel>

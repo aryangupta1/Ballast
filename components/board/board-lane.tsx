@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Tally } from "@/components/ui/tally";
 import { useToasts } from "@/components/ui/toast";
 import { LANE_COLOR } from "@/lib/lanes";
-import type { PlannedItem } from "@/lib/plan";
+import { paceText, type Pace, type PlannedItem } from "@/lib/plan";
 import { useBallast } from "@/lib/store";
 import type { Commitment, Lane, LogEntry } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -262,13 +262,15 @@ export function BoardLane({
   commitments,
   onSelect,
   onDebug,
+  onReduceQuota,
 }: {
   lane: Lane;
   items: PlannedItem[];
   logs: LogEntry[];
   date: string;
-  pace: string;
+  pace: Pace;
   pinFloor: boolean;
+  onReduceQuota: (to: number) => void;
   selectedId: string | null;
   votes: number;
   commitments: Commitment[];
@@ -291,8 +293,23 @@ export function BoardLane({
           <h2 className="display text-18 text-ink">{lane.label}</h2>
           <p className="text-13 text-dim">{lane.identity}</p>
         </div>
-        <p className="data text-12 text-dim">{pace}</p>
+        <p className={cn("data text-12", pace.impossible ? "text-over" : "text-dim")}>
+          {paceText(pace)}
+        </p>
       </header>
+
+      {/* the only time pace is ever coloured: the number can no longer be reached */}
+      {pace.impossible ? (
+        <div className="mx-3 mb-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-seam border border-rule bg-surface px-2.5 py-2">
+          <p className="flex-1 text-13 text-ink">
+            {pace.target} is out of reach with {pace.daysLeft} day
+            {pace.daysLeft === 1 ? "" : "s"} left. {pace.done + pace.daysLeft} is what fits.
+          </p>
+          <Button size="sm" onClick={() => onReduceQuota(pace.done + pace.daysLeft)}>
+            Reduce to {pace.done + pace.daysLeft}
+          </Button>
+        </div>
+      ) : null}
 
       {pinFloor ? (
         <p className="mx-3 mb-2 rounded-seam border border-rule bg-surface px-2.5 py-1.5 text-13 text-ink">

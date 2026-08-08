@@ -361,3 +361,32 @@ export const LAW_LABEL: Record<Law, string> = {
   easy: "Easy",
   satisfying: "Satisfying",
 };
+
+/** The four fast questions asked when a commitment is written. */
+export const LAW_QUESTIONS: { law: Law; question: string }[] = [
+  { law: "obvious", question: "Will the cue find you, without you looking for it?" },
+  { law: "attractive", question: "Do you want to do it, or only to have done it?" },
+  { law: "easy", question: "Could you do the minimum on your worst day this month?" },
+  { law: "satisfying", question: "Does anything change the moment you finish?" },
+];
+
+export const LAW_ANSWERS: { value: 0 | 1 | 2 | 3; label: string }[] = [
+  { value: 1, label: "No" },
+  { value: 2, label: "Partly" },
+  { value: 3, label: "Yes" },
+];
+
+/**
+ * A miss with no fix behind it is evidence the weakest axis is the one failing, so it
+ * drops by one. The debugger raises it again when something actually changes. Capped at
+ * one step per close-out so a fortnight offline cannot zero a commitment.
+ */
+export function decayLaws(laws: Record<Law, 0 | 1 | 2 | 3>): Record<Law, 0 | 1 | 2 | 3> {
+  const order: Law[] = ["easy", "obvious", "attractive", "satisfying"];
+  let weakest: Law | null = null;
+  for (const law of order) {
+    if (laws[law] > 0 && (weakest === null || laws[law] < laws[weakest])) weakest = law;
+  }
+  if (!weakest) return laws;
+  return { ...laws, [weakest]: (laws[weakest] - 1) as 0 | 1 | 2 | 3 };
+}

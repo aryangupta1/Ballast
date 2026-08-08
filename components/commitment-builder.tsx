@@ -4,9 +4,10 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, FrictionGauge, Segmented, Select, TextInput } from "@/components/ui/field";
-import { LoadPips, Panel, PanelHeader } from "@/components/ui/panel";
+import { LoadPips, Panel, PanelHeader, PanelStatus } from "@/components/ui/panel";
 import { useToasts } from "@/components/ui/toast";
 import { humanDate } from "@/lib/date";
+import { LAW_ANSWERS, LAW_QUESTIONS } from "@/lib/debug";
 import { checkCollision, checkVague } from "@/lib/guards";
 import { LANE_COLOR, LOAD_LABEL } from "@/lib/lanes";
 import { useBallast } from "@/lib/store";
@@ -28,7 +29,7 @@ function emptyDraft(lane: LaneKey, order: number): Commitment {
     anchor: { type: "routine", routineLabel: "" },
     prepSteps: [],
     frictionScore: 2,
-    laws: { obvious: 1, attractive: 1, easy: 1, satisfying: 1 },
+    laws: { obvious: 2, attractive: 2, easy: 2, satisfying: 2 },
     cadence: { type: "quota", perWeek: 3 },
     isFloor: false,
     order,
@@ -474,6 +475,35 @@ export function CommitmentBuilder({ existing }: { existing?: Commitment }) {
           </div>
         )}
       </Field>
+
+      <Panel>
+        <PanelHeader title="Four fast questions" meta="sets the debugger's baseline" />
+        <div className="divide-y divide-rule">
+          {LAW_QUESTIONS.map(({ law, question }) => (
+            <div
+              key={law}
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2.5"
+            >
+              <span className="min-w-0 flex-1 text-13 text-ink">{question}</span>
+              <Segmented
+                label={question}
+                className="w-[200px] shrink-0"
+                value={String(draft.laws[law])}
+                onChange={(v) =>
+                  patch({ laws: { ...draft.laws, [law]: Number(v) as 0 | 1 | 2 | 3 } })
+                }
+                options={LAW_ANSWERS.map((a) => ({
+                  value: String(a.value),
+                  label: a.label,
+                }))}
+              />
+            </div>
+          ))}
+        </div>
+        <PanelStatus>
+          Answer honestly — a low score is what the debugger uses to find the fix later.
+        </PanelStatus>
+      </Panel>
 
       <Field
         label="Friction"

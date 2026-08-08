@@ -1,5 +1,6 @@
 import { baseCapacity } from "@/lib/capacity";
 import { dateKey, shiftKey } from "@/lib/date";
+import { decayLaws } from "@/lib/debug";
 import { planDay } from "@/lib/plan";
 import type { DB, LogEntry } from "@/lib/types";
 import { newId } from "@/lib/types";
@@ -60,9 +61,16 @@ export function closeOutPastDays(db: DB, today = dateKey()): DB {
   }
 
   if (added.length === 0) return { ...db, closedThrough: shiftKey(today, -1) };
+
+  // The four-laws score is live, not frozen at creation: a miss pulls the weakest axis
+  // down so the scorecard points at what to debug. One step per commitment per run.
+  const missed = new Set(added.map((l) => l.commitmentId));
   return {
     ...db,
     logs: [...db.logs, ...added],
+    commitments: db.commitments.map((c) =>
+      missed.has(c.id) ? { ...c, laws: decayLaws(c.laws) } : c
+    ),
     closedThrough: shiftKey(today, -1),
   };
 }
